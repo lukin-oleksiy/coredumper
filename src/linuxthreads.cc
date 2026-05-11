@@ -187,12 +187,14 @@ static volatile int *sig_pids, sig_num_threads, sig_proc, sig_marker;
 static void SignalHandler(int signum, siginfo_t *si, void *data) {
   if (sig_pids != NULL) {
     if (signum == SIGABRT) {
-      while (sig_num_threads-- > 0) {
+      while (sig_num_threads > 0) {
+        const int next_thread = sig_num_threads - 1;
+        sig_num_threads = next_thread;
         /* Not sure if sched_yield is really necessary here, but it does not */
         /* hurt, and it might be necessary for the same reasons that we have */
         /* to do so in sys_ptrace_detach().                                  */
         sys_sched_yield();
-        sys_ptrace(PTRACE_KILL, sig_pids[sig_num_threads], 0, 0);
+        sys_ptrace(PTRACE_KILL, sig_pids[next_thread], 0, 0);
       }
     } else if (sig_num_threads > 0) {
       ResumeAllProcessThreads(sig_num_threads, (int *)sig_pids);
@@ -306,7 +308,9 @@ static void ListerThread(struct ListerParams *args) {
      * check there first, and then fall back on the older naming
      * convention if necessary.
      */
-    if ((sig_proc = proc = c_open(*proc_path, O_RDONLY | O_DIRECTORY, 0)) < 0) {
+    proc = c_open(*proc_path, O_RDONLY | O_DIRECTORY, 0);
+    sig_proc = proc;
+    if (proc < 0) {
       if (*++proc_path != NULL) continue;
       goto failure;
     }

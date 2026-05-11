@@ -1,4 +1,3 @@
-
 add_library(
   coredumper
   STATIC
@@ -17,6 +16,12 @@ set_target_properties(
   coredumper PROPERTIES PUBLIC_HEADER
   "../include/coredumper/coredumper.h"
   )
+
+target_compile_options(
+  coredumper PRIVATE
+  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-Wdeprecated-volatile>
+  $<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wvolatile>
+)
 
 target_link_libraries(coredumper ${CMAKE_THREAD_LIBS_INIT})
 

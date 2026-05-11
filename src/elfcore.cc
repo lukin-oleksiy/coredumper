@@ -101,6 +101,7 @@ typedef struct fpxregs { /* SSE registers                             */
 #define FPREGS fpxregs
 #else
 typedef struct fpxregs { /* x86-64 stores FPU registers in SSE struct */
+  uint8_t unused;
 } fpxregs;
 typedef struct fpregs {      /* FPU registers                             */
 #define FPREGS fpregs
@@ -123,6 +124,7 @@ typedef struct fpregs {      /* FPU registers                             */
 #define regs i386_regs /* General purpose registers                 */
 #elif defined(__ARM_ARCH_3__)
 typedef struct fpxregs { /* No extended FPU registers on ARM          */
+  uint8_t unused;
 } fpxregs;
 typedef struct fpregs { /* FPU registers                             */
   struct fp_reg {
@@ -142,6 +144,7 @@ typedef struct fpregs { /* FPU registers                             */
 #define regs arm_regs /* General purpose registers                 */
 #elif defined(__mips__)
 typedef struct fpxregs { /* No extended FPU registers on MIPS         */
+  uint8_t unused;
 } fpxregs;
 typedef struct fpregs {
   uint64_t fpuregs[32];
